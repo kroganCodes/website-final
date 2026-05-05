@@ -160,7 +160,12 @@ router.post('/signup', async (req, res) => {
     const isAdmin = username === "admin";
     const newUser = new User({ username, password: hashedPassword, email, isAdmin});
     await newUser.save();
-    res.status(201).json({ message: 'User added!', user: newUser });
+    const token = jwt.sign(
+      { id: newUser._id, username: newUser.username, isAdmin: newUser.isAdmin },
+      process.env.JWT_SECRET,
+      { expiresIn: '1d' }
+    );
+    res.status(201).json({ message: 'User added!', user: newUser, token });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }

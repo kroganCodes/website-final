@@ -1,4 +1,3 @@
-import axios from "axios";
 import Media from "./models/media.model.js";
 import scrapeEmitter from './utils/scrapeEvents.js';
 
@@ -18,6 +17,35 @@ function sleep(ms = 0) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+async function fetchJson(url, params = {}) {
+  const targetUrl = new URL(url);
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null) {
+      targetUrl.searchParams.set(key, String(value));
+    }
+  });
+
+  const response = await fetch(targetUrl);
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    const headers = {};
+    response.headers.forEach((value, key) => {
+      headers[key.toLowerCase()] = value;
+    });
+
+    const error = new Error(data?.message || `Request failed with status ${response.status}`);
+    error.response = {
+      status: response.status,
+      headers,
+      data,
+    };
+    throw error;
+  }
+
+  return { data };
+}
+
 async function scrapeAnimeById(animeId, runId = '') {
   try {
     // Try fetching with retries/backoff on 429
@@ -26,7 +54,7 @@ async function scrapeAnimeById(animeId, runId = '') {
     let anime = null;
     while (attempt < maxAttempts) {
       try {
-        const { data } = await axios.get(`https://api.jikan.moe/v4/anime/${animeId}`);
+        const { data } = await fetchJson(`https://api.jikan.moe/v4/anime/${animeId}`);
         anime = data.data;
         break;
       } catch (err) {
@@ -136,8 +164,9 @@ async function scrapeTopAnime(limit = 100, runId = '') {
     let animeList = [];
     while (pageAttempt < maxPageAttempts) {
       try {
-        const { data } = await axios.get('https://api.jikan.moe/v4/top/anime', {
-          params: { page, limit: perPage },
+        const { data } = await fetchJson('https://api.jikan.moe/v4/top/anime', {
+          page,
+          limit: perPage,
         });
         animeList = Array.isArray(data?.data) ? data.data : [];
         break;

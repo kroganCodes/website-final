@@ -38,7 +38,7 @@ function SignupForm() {
 
       alert("Signup successful!");
       localStorage.setItem('userId', user._id);
-      localStorage.setItem('username', form.username || form.name);
+      localStorage.setItem('username', form.name);
       localStorage.setItem('token', res.data.token);
 
       navigate('/home');

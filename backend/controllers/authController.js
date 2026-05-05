@@ -1,4 +1,5 @@
 import jwt from 'jsonwebtoken';
+import { randomUUID } from 'crypto';
 const users = [];
 
 export const signup = (req, res) => {
@@ -11,7 +12,7 @@ export const signup = (req, res) => {
   if (exists)
     return res.status(409).json({ error: "User already exists" });
 
-  const newUser = { username, password, isAdmin: username === "admin", _id: generateId() };
+  const newUser = { username, password, isAdmin: username === "admin", _id: randomUUID() };
   users.push(newUser);
   res.status(201).json({ message: "Signup successful", user: newUser });
 };

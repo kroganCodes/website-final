@@ -1,0 +1,534 @@
+FEATURE NOTES (Module 3)
+
+================================================================================
+FEATURE 1: Recommendation (Q/A prompts)
+================================================================================
+
+LINE-BY-LINE EXPLANATION
+
+File: src/pages/navbar.jsx (recommendation logic + modal)
+| Line | Explanation |
+|---:|---|
+| 8 | `const GENRE_ORDER = [` starts an ordered list of genres used for scoring and tie-breaking. |
+| 9 | Adds `"Horror"` as the first genre (highest priority in ties). |
+| 10 | Adds `"Thriller"` to the list. |
+| 11 | Adds `"Drama"` to the list. |
+| 12 | Adds `"Romance"` to the list. |
+| 13 | Adds `"Comedy"` to the list. |
+| 14 | Adds `"Slice of Life"` to the list. |
+| 15 | Adds `"Sci-Fi"` to the list. |
+| 16 | Adds `"Action"` to the list. |
+| 17 | Adds `"Fantasy"` to the list. |
+| 18 | `];` closes the genre list. |
+| 20 | `const RECOMMENDATION_QUESTIONS = [` starts the quiz question array. |
+| 21 | `{` begins Question 1 object. |
+| 22 | `title` defines the prompt text for Question 1. |
+| 23 | `options: [` begins the answer list for Question 1. |
+| 24 | Option A: adds 3 to Horror, 1 to Thriller if chosen. |
+| 25 | Option B: adds 3 to Drama, 2 to Romance. |
+| 26 | Option C: adds 2 to Comedy, 1 to Slice of Life. |
+| 27 | Option D: adds 3 to Slice of Life. |
+| 28 | `],` ends Question 1 options. |
+| 29 | `},` closes Question 1 object. |
+| 30 | `{` begins Question 2 object. |
+| 31 | `title` defines the prompt text for Question 2. |
+| 32 | `options: [` begins the answer list for Question 2. |
+| 33 | Option A: adds 3 to Romance, 2 to Slice of Life. |
+| 34 | Option B: adds 3 to Sci-Fi, 2 to Action. |
+| 35 | Option C: adds 3 to Horror. |
+| 36 | Option D: adds 3 to Fantasy, 1 to Drama. |
+| 37 | `],` ends Question 2 options. |
+| 38 | `},` closes Question 2 object. |
+| 39 | `{` begins Question 3 object. |
+| 40 | `title` defines the prompt text for Question 3. |
+| 41 | `options: [` begins the answer list for Question 3. |
+| 42 | Option A: adds 3 to Romance. |
+| 43 | Option B: adds 3 to Action. |
+| 44 | Option C: adds 3 to Thriller. |
+| 45 | Option D: adds 3 to Horror, 2 to Fantasy. |
+| 46 | Option E: adds 3 to Drama, 2 to Slice of Life. |
+| 47 | `],` ends Question 3 options. |
+| 48 | `},` closes Question 3 object. |
+| 49 | `{` begins Question 4 object. |
+| 50 | `title` defines the prompt text for Question 4. |
+| 51 | `options: [` begins the answer list for Question 4. |
+| 52 | Option A: adds 3 to Horror. |
+| 53 | Option C: adds 3 to Drama. |
+| 54 | Option D: adds 3 to Sci-Fi. |
+| 55 | Option E: adds 3 to Romance, 2 to Comedy. |
+| 56 | `],` ends Question 4 options. |
+| 57 | `},` closes Question 4 object. |
+| 58 | `];` ends the question array. |
+| 60 | `function getInitialScores()` declares a helper for score setup. |
+| 61 | `return GENRE_ORDER.reduce(...)` starts building a scores object. |
+| 62 | `acc[genre] = 0;` sets each genre’s starting score to 0. |
+| 63 | `return acc;` returns the accumulator for the reduce loop. |
+| 64 | `}, {});` sets the initial reduce value to `{}` and closes. |
+| 65 | `}` ends `getInitialScores`. |
+| 67 | `function getTopGenre(scores)` declares the winner-picking helper. |
+| 68 | `let bestGenre = GENRE_ORDER[0];` sets initial winner. |
+| 69 | `let bestScore = Number.NEGATIVE_INFINITY;` sets lowest possible score. |
+| 70 | `for (const genre of GENRE_ORDER)` loops in tie-break order. |
+| 71 | `const score = ...` reads each genre’s score (default 0). |
+| 72 | `if (score > bestScore)` checks for a new winner. |
+| 73 | `bestScore = score;` updates the top score. |
+| 74 | `bestGenre = genre;` updates the top genre. |
+| 75 | `}` closes the `if` block. |
+| 76 | `}` closes the `for` loop. |
+| 77 | `return bestGenre;` returns the final winner. |
+| 78 | `}` ends `getTopGenre`. |
+| 84 | `const [isRecommendationOpen,...]` tracks modal visibility. |
+| 85 | `const [recommendationStep,...]` tracks which question index. |
+| 86 | `const [recommendationScores,...]` stores current scores. |
+| 124 | `const openRecommendation = () => {` opens the quiz. |
+| 125 | `setRecommendationScores(getInitialScores());` resets scores. |
+| 126 | `setRecommendationStep(0);` resets to question 1. |
+| 127 | `setIsRecommendationOpen(true);` shows the modal. |
+| 128 | `};` ends `openRecommendation`. |
+| 130 | `const closeRecommendation = () => {` closes the quiz. |
+| 131 | `setIsRecommendationOpen(false);` hides the modal. |
+| 132 | `setRecommendationStep(0);` resets to question 1. |
+| 133 | `setRecommendationScores(getInitialScores());` clears scores. |
+| 134 | `};` ends `closeRecommendation`. |
+| 136 | `const handleRecommendationAnswer = (option) => {` handles a click. |
+| 137 | `const nextScores = { ...recommendationScores };` clones scores. |
+| 138 | `for (const [genre, points]...` iterates points map. |
+| 139 | `nextScores[genre] = ... + points;` adds points. |
+| 140 | `}` closes the loop. |
+| 142 | `const isLast = ...` checks if this is the final question. |
+| 143 | `if (isLast) {` branches for the final answer. |
+| 144 | `const topGenre = getTopGenre(nextScores);` picks winner. |
+| 145 | `setRecommendationScores(nextScores);` stores final scores. |
+| 146 | `setIsRecommendationOpen(false);` closes modal. |
+| 147 | `setRecommendationStep(0);` resets step. |
+| 148 | `navigate(`/search?genre=...`)` redirects to results. |
+| 149 | `return;` stops further processing. |
+| 150 | `}` ends the final-question branch. |
+| 152 | `setRecommendationScores(nextScores);` saves interim scores. |
+| 153 | `setRecommendationStep((prev) => prev + 1);` goes to next question. |
+| 154 | `};` ends `handleRecommendationAnswer`. |
+| 199 | `<li className="nav-item">` starts the nav item. |
+| 200 | `<button ...>` renders the “Recommendation” button. |
+| 203 | `onClick={openRecommendation}` opens the quiz when clicked. |
+| 205 | `Recommendation` is the label text. |
+| 207 | `</button>` closes the button. |
+| 380 | `{isRecommendationOpen && (` conditionally renders the modal. |
+| 381 | `<div className="recommendation-modal-overlay"...>` overlay/backdrop. |
+| 382 | `<div className="recommendation-modal">` modal container. |
+| 383 | `<div className="recommendation-modal-header">` header region. |
+| 384 | `<h3 ...>` displays the current question title. |
+| 385 | `{RECOMMENDATION_QUESTIONS[recommendationStep]?.title}` selects title by step. |
+| 386 | `</h3>` closes the title. |
+| 387 | `<button ... className="recommendation-close-button">` close button. |
+| 390 | `onClick={closeRecommendation}` closes on click. |
+| 392 | `aria-label="Close"` accessibility label. |
+| 393 | `×` is the visible close glyph. |
+| 394 | `</button>` closes the close button. |
+| 395 | `</div>` ends header. |
+| 397 | `<div className="recommendation-modal-body">` body region. |
+| 398 | `<div className="recommendation-step">` step indicator container. |
+| 399 | `Question {recommendationStep + 1} of ...` shows progress. |
+| 400 | `</div>` closes step indicator. |
+| 401 | `<div className="recommendation-options">` options grid container. |
+| 402 | `{(RECOMMENDATION_QUESTIONS[recommendationStep]?.options || []).map(...)}` loops answer options. |
+| 403 | `<button ... className="recommendation-option-button">` renders an option. |
+| 404 | `key={opt.key}` ensures stable list keys. |
+| 407 | `onClick={() => handleRecommendationAnswer(opt)}` handles selection. |
+| 408 | `>` ends opening tag. |
+| 409 | `<span className="recommendation-option-key">` shows A/B/C. |
+| 410 | `{opt.key})` prints the option key. |
+| 411 | `<span className="recommendation-option-text">` shows option text. |
+| 412 | `{opt.text}` prints the answer label. |
+| 413 | `</button>` closes the option button. |
+| 414 | `))}` ends the map loop. |
+| 415 | `</div>` ends options grid. |
+| 416 | `</div>` ends modal body. |
+| 417 | `</div>` ends modal + overlay. |
+
+File: src/pages/SearchResults.jsx (apply the recommendation)
+| Line | Explanation |
+|---:|---|
+| 11 | `const searchParams = new URLSearchParams(useLocation().search);` parses query string. |
+| 12 | `const query = searchParams.get('q') || '';` reads text search. |
+| 13 | `const genre = searchParams.get('genre') || '';` reads recommended genre. |
+| 36 | `const requestUrl = genre ? ... : ...;` chooses API URL. |
+| 37 | `GET /media?genre=...` when genre is present. |
+| 38 | `GET /media/search?q=...` when no genre is present. |
+| 51 | `if (genre) {` only do extra filtering when genre search. |
+| 52 | `normalizedResults = normalizedResults.filter(...)` filters exact matches. |
+| 53 | `}` ends filter block. |
+| 103 | `<h3 ...>` renders the heading. |
+| 104 | `{genre ? 'Recommended for you' : ...}` changes heading based on genre. |
+| 105 | `</h3>` closes the heading. |
+
+HOW TO MODIFY IT (examples with correct syntax)
+1) Add a new question (edit RECOMMENDATION_QUESTIONS):
+   Place: src/pages/navbar.jsx (RECOMMENDATION_QUESTIONS block)
+   const RECOMMENDATION_QUESTIONS = [
+     // ...existing questions
+     {
+       title: 'What pace do you prefer?',
+       options: [
+         { key: 'A', text: 'Fast and intense', points: { Action: 3, Thriller: 2 } },
+         { key: 'B', text: 'Slow and emotional', points: { Drama: 3, Romance: 2 } },
+         { key: 'C', text: 'Everyday moments', points: { 'Slice of Life': 3 } },
+       ],
+     },
+   ];
+
+2) Add a new option to an existing question:
+   Place: src/pages/navbar.jsx (inside RECOMMENDATION_QUESTIONS -> options array)
+   options: [
+     { key: 'A', text: 'Haunted house', points: { Horror: 3 } },
+     { key: 'B', text: 'Mystery investigation', points: { Thriller: 2, Drama: 1 } },
+     { key: 'C', text: 'Space travel', points: { 'Sci-Fi': 3 } },
+   ]
+
+3) Add a brand-new genre (update GENRE_ORDER + points):
+   Place: src/pages/navbar.jsx (GENRE_ORDER list + RECOMMENDATION_QUESTIONS points)
+   const GENRE_ORDER = [
+     'Horror','Thriller','Drama','Romance','Comedy','Slice of Life','Sci-Fi','Action','Fantasy',
+     'Mystery',
+   ];
+   { key: 'D', text: 'Puzzle-like stories', points: { Mystery: 3, Thriller: 1 } }
+
+4) Change the final redirect behavior (handleRecommendationAnswer):
+   Place: src/pages/navbar.jsx (handleRecommendationAnswer function)
+   const topGenre = getTopGenre(nextScores);
+   navigate(`/search?genre=${encodeURIComponent(topGenre)}`);
+
+5) Change the look & feel (edit navbar.css):
+   Place: src/components/navbar.css (.recommendation-option-button)
+   .recommendation-option-button {
+     border-radius: 18px;
+     background: rgba(30, 20, 40, 0.4);
+     border: 1px solid rgba(120, 80, 160, 0.6);
+   }
+
+================================================================================
+FEATURE 2: User requests (add media) + admin approval
+================================================================================
+
+NOTE ON CURRENT BEHAVIOR
+The codebase currently supports user requests to ADD media and admin approval/rejection.
+Direct edits (including description changes) are ADMIN-ONLY via the media detail page.
+There is no user-facing “request description change” or “report” flow implemented yet.
+
+LINE-BY-LINE EXPLANATION
+
+File: src/pages/addmedia.jsx (user submits add request; admin adds directly)
+| Line | Explanation |
+|---:|---|
+| 8 | Initializes `form` state with all media fields. |
+| 20 | `loading` tracks submit state. |
+| 21 | `isAdmin` tracks admin status. |
+| 23 | `useEffect` checks local token for admin flag. |
+| 31 | `jwtDecode(token)` extracts `isAdmin`. |
+| 38 | `handleChange` updates a single form field by name. |
+| 42 | `handleSubmit` starts submission. |
+| 46 | Reads auth token from localStorage. |
+| 54 | `endpoint` chooses admin add vs user request. |
+| 55 | Admin → POST `/media/add`. |
+| 56 | User → POST `/media/request`. |
+| 58 | `fetch(endpoint, ...)` sends the form JSON. |
+| 67 | If response not ok, read error and throw. |
+| 72 | Shows success alert message. |
+| 78 | Resets form back to empty values. |
+| 96 | Render page and form. |
+| 103 | Title shows “Add New Media” for admins. |
+| 104 | Title shows “Request New Media” for non-admins. |
+| 113 | `<form onSubmit={handleSubmit}>` wires the submit handler. |
+| 116–249 | Input fields that map to the form state. |
+| 251 | Submit button. |
+
+File: backend/models/mediaRequest.model.js (request data shape)
+| Line | Explanation |
+|---:|---|
+| 3 | Creates the media request schema. |
+| 4–12 | Defines required fields (title, release_date, media, genre, director). |
+| 9 | Default description if user leaves it empty. |
+| 13 | `requestedBy` links to the User who submitted the request. |
+| 14–18 | `status` tracks pending/approved/rejected. |
+| 19 | `adminNotes` stores optional admin comments. |
+| 20–22 | `createdAt`, `reviewedAt`, `reviewedBy` metadata. |
+| 25 | Exports the `MediaRequest` model. |
+
+File: backend/routes/media.js (request endpoints)
+| Line | Explanation |
+|---:|---|
+| 146 | `POST /media/request` handles user requests. |
+| 152 | Normalizes trailer URL. |
+| 153 | Normalizes Spotify URL. |
+| 155 | Builds a new `MediaRequest` document. |
+| 159 | `requestedBy` stored from token user id. |
+| 162 | Saves the request to MongoDB. |
+| 165 | Returns success JSON with the saved request. |
+| 186 | `GET /media/requests` for admins. |
+| 191 | Loads requests and populates usernames. |
+| 194 | Sorts newest first. |
+| 199 | Returns the list as JSON. |
+| 207 | `POST /media/requests/:id/approve` approves a request. |
+| 215–226 | Creates a new `Media` entry using request fields. |
+| 231–235 | Updates request status + reviewed info. |
+| 237 | Returns success JSON with the new media. |
+| 244 | `POST /media/requests/:id/reject` rejects a request. |
+| 251–255 | Updates status + reviewed info + notes. |
+| 257 | Returns success JSON for rejection. |
+
+File: src/pages/AdminRequests.jsx (admin review UI)
+| Line | Explanation |
+|---:|---|
+| 8 | `requests` state holds server data. |
+| 10 | `isAdmin` state gates the page. |
+| 12 | `useEffect` decodes token and loads requests. |
+| 31 | `fetchRequests` calls GET `/media/requests`. |
+| 54 | `handleRequest` posts approve/reject to backend. |
+| 69 | Alerts success and refreshes list. |
+| 93 | Access denied view if not admin. |
+| 112 | Page title “Media Requests”. |
+| 121 | Maps each request to a card. |
+| 124–135 | Shows request status badge. |
+| 144–148 | Renders request details (type, genre, director, etc.). |
+| 168 | Only show approve/reject buttons for pending requests. |
+| 170 | Approve button → `handleRequest(id, 'approve')`. |
+| 177–181 | Reject button prompts for notes. |
+| 190–195 | Shows admin notes if present. |
+| 198–203 | Shows submitted/reviewed timestamps. |
+
+File: src/pages/Media.jsx (admin-only direct edits)
+| Line | Explanation |
+|---:|---|
+| 175 | `handleEdit` sends PUT to `/media/:id`. |
+| 177–183 | Builds PUT request with auth token. |
+| 191 | Updates local state with edited media. |
+| 325–332 | Admin-only Edit/Delete buttons. |
+| 661 | Edit modal renders when `showEditModal` is true. |
+| 680–691 | Form collects edited fields and calls `handleEdit`. |
+| 795–808 | Description textarea inside the edit form. |
+
+HOW TO MODIFY IT (examples with correct syntax)
+1) Add a request type (add/description-change/report) to the request schema:
+   Place: backend/models/mediaRequest.model.js (schema definition)
+   const mediaRequestSchema = new Schema({
+     // ...
+     type: { type: String, enum: ['add', 'description_change', 'report'], default: 'add' },
+     targetMediaId: { type: Schema.Types.ObjectId, ref: 'Media' }, // for description_change/report
+     proposedDescription: { type: String },
+     reportReason: { type: String },
+     reportDetails: { type: String },
+   });
+
+2) Send a description-change request from the client (example payload):
+   Place: client UI that submits requests (e.g., src/pages/Media.jsx or a new request form page)
+   const payload = {
+     type: 'description_change',
+     targetMediaId: selectedMediaId,
+     proposedDescription: newDescription,
+   };
+   await fetch(`${API_BASE_URL}/media/request`, {
+     method: 'POST',
+     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+     body: JSON.stringify(payload),
+   });
+
+3) Approve different request types on the server (media.js):
+   Place: backend/routes/media.js (POST /media/requests/:requestId/approve handler)
+   if (request.type === 'description_change') {
+     await Media.findByIdAndUpdate(request.targetMediaId, {
+       description: request.proposedDescription,
+     });
+   } else if (request.type === 'report') {
+     // Example: mark a flag or store review outcome
+   } else {
+     // existing "add" logic
+   }
+
+4) Show request type + proposal in the admin UI (AdminRequests.jsx):
+   Place: src/pages/AdminRequests.jsx (request card render)
+   <p><strong>Type:</strong> {request.type}</p>
+   {request.type === 'description_change' && (
+     <p><strong>Proposed Description:</strong> {request.proposedDescription}</p>
+   )}
+
+  5) Add a report form (client-side example fields):
+     Place: client UI that submits requests (e.g., src/pages/Media.jsx or a new report form page)
+     const reportPayload = {
+       type: 'report',
+       targetMediaId: mediaId,
+       reportReason: 'Incorrect information',
+       reportDetails: 'Release date is wrong.',
+     };
+
+================================================================================
+FEATURE 3: Media trailer (YouTube) + taste matches + media discussion forum
+================================================================================
+
+NOTE ON CURRENT BEHAVIOR
+The media page uses a YouTube iframe embed (not the YouTube Player JS API).
+
+LINE-BY-LINE EXPLANATION
+
+Feature 3A: Trailer embed on media page
+
+File: src/pages/Media.jsx (extract YouTube ID + render trailer)
+| Line | Explanation |
+|---:|---|
+| 9 | `extractYouTubeVideoId` helper starts. |
+| 10–11 | Normalize input; return empty if no URL. |
+| 13–17 | Regex patterns for youtube.com/watch, youtu.be, embed, shorts. |
+| 20–23 | Loops patterns; returns the first matched video ID. |
+| 25 | Returns empty string if no match found. |
+| 301 | `const trailerVideoId = extractYouTubeVideoId(media?.trailerUrl);` derives ID from saved URL. |
+| 317 | `embedOrigin` uses `window.location.origin` for the iframe origin param. |
+| 408 | `trailerVideoId ? (` conditionally shows the Trailer section. |
+| 410 | Renders “Trailer” heading. |
+| 412–418 | `<iframe>` embeds YouTube with `https://www.youtube.com/embed/${trailerVideoId}`. |
+| 419 | `allowFullScreen` enables full-screen playback. |
+| 422 | Closes trailer section; otherwise renders nothing. |
+
+File: backend/routes/media.js (normalize trailer URL before save)
+| Line | Explanation |
+|---:|---|
+| 16–33 | `extractYouTubeVideoId` helper on the server side. |
+| 35–43 | `normalizeTrailerUrl` returns a clean YouTube watch URL. |
+| 152 | In `/media/request`, `trailerUrl` is normalized before saving. |
+| 311–335 | In `/media/add` and `/media/:id` update, trailer URL is normalized. |
+
+File: src/pages/addmedia.jsx (where trailer URL is entered)
+| Line | Explanation |
+|---:|---|
+| 211–219 | Trailer URL input field (`name="trailerUrl"`), stored in form state. |
+
+Feature 3B: Taste matching (find users) + direct messages
+
+File: src/pages/TasteMatches.jsx (matching UI + DM)
+| Line | Explanation |
+|---:|---|
+| 9–18 | `safeDecodeToken` decodes JWT without crashing. |
+| 21–23 | Reads token and resolves current user id. |
+| 24–31 | State for matches, selection, chat, input, loading, errors. |
+| 33–36 | `selectedMatch` computed from `selectedUserId`. |
+| 38–62 | Fetches `/users/me/taste-matches` and sets match list. |
+| 64–89 | Loads conversation via `/users/me/dms/:otherUserId`. |
+| 91–121 | Sends DM via POST `/users/me/dms/:otherUserId`. |
+| 124–135 | If not logged in, shows login prompt. |
+| 150–156 | Empty state when there are no matches. |
+| 158–193 | Renders match list with % and common genres. |
+| 196–263 | Renders chat window, messages, and send form. |
+
+File: backend/routes/users.js (match algorithm)
+| Line | Explanation |
+|---:|---|
+| 429–433 | Starts `GET /users/me/taste-matches`. |
+| 434–441 | Loads user favorites + watchlist + reviews. |
+| 442–450 | Builds `selfGenres` set (favorites + watchlist). |
+| 452–459 | Loads candidate users + their watchlists/reviews. |
+| 473–485 | Builds `candidateGenres` per user. |
+| 486–500 | Calculates matchScore = common / userGenreCount × 100. |
+| 502–512 | Builds match object with user info + score + commonGenres. |
+| 514–516 | Filters matchScore > 0, sorts, limits to 25. |
+| 518 | Returns `{ matches }`. |
+
+File: backend/routes/users.js (direct messages)
+| Line | Explanation |
+|---:|---|
+| 524–545 | `GET /users/me/dms` lists DM conversations. |
+| 550–581 | `GET /users/me/dms/:otherUserId` loads a conversation. |
+| 587–606 | Validates message + user ids. |
+| 611–619 | Finds/creates DM thread by participantsKey. |
+| 622–635 | Appends message and returns updated conversation. |
+
+File: backend/models/directMessage.model.js
+| Line | Explanation |
+|---:|---|
+| 3–18 | DM message item schema (sender, text, createdAt). |
+| 21–33 | Conversation requires exactly two participants. |
+| 34–39 | `participantsKey` uniquely identifies a pair. |
+| 40–46 | Messages array + timestamps. |
+| 48–49 | Indexes for fast lookup + ordering. |
+
+Feature 3C: Media discussion forum (inside each media page)
+
+File: src/pages/Media.jsx (open forum)
+| Line | Explanation |
+|---:|---|
+| 6 | Imports the `Discussion` component. |
+| 33 | `showDiscussion` state toggles forum modal. |
+| 368–373 | “Discuss →” button opens the forum. |
+| 654–658 | Renders `<Discussion>` with mediaId and onClose. |
+
+File: src/components/Discussion.js (forum UI + actions)
+| Line | Explanation |
+|---:|---|
+| 13–27 | `fetchDiscussions` GETs `/media/:mediaId/discussions`. |
+| 30–34 | Loads discussions when modal opens. |
+| 36–71 | `submitMessage` POSTs a new message. |
+| 73–111 | Edit flow: PUT `/media/discussions/:id`. |
+| 114–134 | Delete flow: DELETE `/media/discussions/:id`. |
+| 149 | If `isOpen` is false, return null. |
+| 151–239 | Renders modal, message list, edit UI, send form. |
+
+File: backend/routes/discussions.js (API)
+| Line | Explanation |
+|---:|---|
+| 8–18 | GET `/media/:mediaId/discussions` for a page’s forum. |
+| 22–33 | POST validates message length + non-empty. |
+| 35–46 | Creates discussion and returns it. |
+| 53–85 | PUT allows owner to edit; marks `isEdited`. |
+| 91–112 | DELETE allows owner or admin to remove. |
+
+File: backend/models/discussion.model.js
+| Line | Explanation |
+|---:|---|
+| 3–18 | Discussion schema (media, user, message). |
+| 20–29 | Timestamp + edit metadata. |
+| 35–36 | Indexes for efficient queries. |
+
+HOW TO MODIFY IT (examples with correct syntax)
+1) Add a fallback UI when no trailer:
+   Place: src/pages/Media.jsx (trailer section, near trailerVideoId check)
+   {!trailerVideoId && (
+     <div className="movie-trailer-section">
+       <h4>Trailer</h4>
+       <p>No trailer available yet.</p>
+     </div>
+   )}
+
+2) Add autoplay or hide controls in the embed:
+   Place: src/pages/Media.jsx (iframe src for trailer)
+   src={`https://www.youtube.com/embed/${trailerVideoId}?origin=${encodeURIComponent(embedOrigin)}&autoplay=1&controls=0`}
+
+3) Require a minimum match score:
+   Place: backend/routes/users.js (GET /users/me/taste-matches -> .filter(...) chain)
+   .filter((item) => item.matchScore >= 30)
+
+4) Include review genres in matching:
+   Place: backend/routes/users.js (GET /users/me/taste-matches -> build selfGenres)
+   (selfReviews || []).forEach((review) => {
+     const genre = review?.media?.genre;
+     if (typeof genre === 'string' && genre.trim()) selfGenres.add(genre.trim().toLowerCase());
+   });
+
+5) Limit discussions to most recent 50:
+   Place: backend/routes/discussions.js (GET /:mediaId/discussions query)
+   .sort({ createdAt: -1 }).limit(50)
+
+6) Increase trailer max width (bigger player area):
+   Place: src/pages/MediaDetail.css (.movie-trailer-section)
+   .movie-trailer-section {
+     max-width: 900px;
+   }
+
+7) Make trailer taller (change aspect ratio):
+   Place: src/pages/MediaDetail.css (.movie-trailer-frame-wrap)
+   .movie-trailer-frame-wrap {
+     aspect-ratio: 4 / 3;
+   }
+
+8) Force a fixed trailer height:
+   Place: src/pages/MediaDetail.css (.movie-trailer-frame-wrap)
+   .movie-trailer-frame-wrap {
+     aspect-ratio: auto;
+     height: 520px;
+   }
+
